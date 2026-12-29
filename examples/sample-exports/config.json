@@ -1,0 +1,13 @@
+{
+  "slaHours": {
+    "ORDERS": 24,
+    "DESADV": 24,
+    "INVOIC": 48,
+    "DELVRY": 48,
+    "PAYEXT": 24
+  },
+  "defaultSlaHours": 72,
+  "asOf": "2026-12-30T09:00:00Z",
+  "stuckCollectHours": 4,
+  "batchSize": 4
+}

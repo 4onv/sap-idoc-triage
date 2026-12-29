@@ -1,0 +1,1365 @@
+{
+  "tool": "sap-idoc-triage",
+  "version": "1.0.0",
+  "asOf": "2026-12-30T09:00:00Z",
+  "verdict": "CRITICAL-BACKLOG",
+  "degraded": false,
+  "summary": {
+    "total": 39,
+    "inbound": 25,
+    "outbound": 14,
+    "open": 30,
+    "errors": 18,
+    "posted": 5,
+    "finalOrEdited": 3,
+    "unknownStatus": 1,
+    "clusters": 16,
+    "slaBreaches": 27,
+    "stuckCollect": 11,
+    "duplicateRisks": 1,
+    "oldestOpenAgeHours": 144.8,
+    "errorRatePct": 46.2
+  },
+  "clusters": [
+    {
+      "id": "C001",
+      "key": "inbound|ORDERS|51|material <val> does not exist in plant <n> for order <doc>",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "51",
+      "statusLabel": "Application document not posted",
+      "category": "application-error",
+      "signature": "material <val> does not exist in plant <n> for order <doc>",
+      "exampleText": "Material 'MAT-7000' does not exist in plant 1000 for order 450001230",
+      "count": 8,
+      "docnums": [
+        "100000001",
+        "100000002",
+        "100000003",
+        "100000004",
+        "100000005",
+        "100000006",
+        "100000007",
+        "100000008"
+      ],
+      "partners": [
+        "CUST-1001"
+      ],
+      "oldestAt": "2026-12-24T08:15:00Z",
+      "newestAt": "2026-12-26T08:15:00Z",
+      "oldestAgeHours": 144.8,
+      "slaHours": 24,
+      "breachCount": 8,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "FIX-DATA-FIRST",
+      "retryReason": "Reprocessing unchanged data reproduces the same application error.",
+      "owner": "functional",
+      "action": "Fix the application/data error named in the status text, then reprocess",
+      "duplicateRiskDocnums": [],
+      "score": 1336
+    },
+    {
+      "id": "C002",
+      "key": "inbound|DESADV|64|idoc ready to be transferred to application",
+      "direction": "inbound",
+      "mestyp": "DESADV",
+      "status": "64",
+      "statusLabel": "IDoc ready to be transferred to application",
+      "category": "ready",
+      "signature": "idoc ready to be transferred to application",
+      "exampleText": "IDoc ready to be transferred to application",
+      "count": 6,
+      "docnums": [
+        "100000201",
+        "100000202",
+        "100000203",
+        "100000204",
+        "100000205",
+        "100000206"
+      ],
+      "partners": [
+        "SUPP-2001"
+      ],
+      "oldestAt": "2026-12-27T06:00:00Z",
+      "newestAt": "2026-12-27T06:00:00Z",
+      "oldestAgeHours": 75,
+      "slaHours": 24,
+      "breachCount": 6,
+      "critical": true,
+      "stuckCount": 6,
+      "retrySafety": "SAFE-REPROCESS",
+      "retryReason": "Waiting for transfer; nothing posted yet.",
+      "owner": "BASIS",
+      "action": "Transfer to application (BD87 / RBDAPP01 plan)",
+      "duplicateRiskDocnums": [],
+      "score": 1263.1
+    },
+    {
+      "id": "C003",
+      "key": "outbound|INVOIC|30|idoc ready for dispatch ale",
+      "direction": "outbound",
+      "mestyp": "INVOIC",
+      "status": "30",
+      "statusLabel": "IDoc ready for dispatch (ALE)",
+      "category": "collect",
+      "signature": "idoc ready for dispatch ale",
+      "exampleText": "IDoc ready for dispatch (ALE)",
+      "count": 5,
+      "docnums": [
+        "100000301",
+        "100000302",
+        "100000303",
+        "100000304",
+        "100000305"
+      ],
+      "partners": [
+        "CUST-1001"
+      ],
+      "oldestAt": "2026-12-27T12:00:00Z",
+      "newestAt": "2026-12-27T12:00:00Z",
+      "oldestAgeHours": 69,
+      "slaHours": 48,
+      "breachCount": 5,
+      "critical": true,
+      "stuckCount": 5,
+      "retrySafety": "SAFE-REPROCESS",
+      "retryReason": "Waiting for dispatch; nothing sent yet.",
+      "owner": "BASIS",
+      "action": "Dispatch (BD87 / RSEOUT00 plan); check collect setting in WE20",
+      "duplicateRiskDocnums": [],
+      "score": 1227.9
+    },
+    {
+      "id": "C004",
+      "key": "outbound|INVOIC|02|error passing data to port <val> rfc destination unavailable",
+      "direction": "outbound",
+      "mestyp": "INVOIC",
+      "status": "02",
+      "statusLabel": "Error passing data to port",
+      "category": "port-error",
+      "signature": "error passing data to port <val> rfc destination unavailable",
+      "exampleText": "Error passing data to port 'EDI_PORT_0' RFC destination unavailable",
+      "count": 4,
+      "docnums": [
+        "100000311",
+        "100000312",
+        "100000313",
+        "100000314"
+      ],
+      "partners": [
+        "CUST-1002"
+      ],
+      "oldestAt": "2026-12-26T14:00:00Z",
+      "newestAt": "2026-12-26T14:00:00Z",
+      "oldestAgeHours": 91,
+      "slaHours": 48,
+      "breachCount": 4,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "SAFE-REPROCESS",
+      "retryReason": "Transient port/RFC failure is the common cause; verify port first.",
+      "owner": "BASIS",
+      "action": "Check port/RFC destination health, then re-dispatch",
+      "duplicateRiskDocnums": [],
+      "score": 1193.8
+    },
+    {
+      "id": "C005",
+      "key": "outbound|DELVRY|29|no partner profile for partner <val> message type delvry",
+      "direction": "outbound",
+      "mestyp": "DELVRY",
+      "status": "29",
+      "statusLabel": "Error in ALE service",
+      "category": "ale-error",
+      "signature": "no partner profile for partner <val> message type delvry",
+      "exampleText": "No partner profile for partner 'WHSE-3001' message type DELVRY",
+      "count": 3,
+      "docnums": [
+        "100000401",
+        "100000402",
+        "100000403"
+      ],
+      "partners": [
+        "WHSE-3001"
+      ],
+      "oldestAt": "2026-12-25T09:00:00Z",
+      "newestAt": "2026-12-25T09:00:00Z",
+      "oldestAgeHours": 120,
+      "slaHours": 48,
+      "breachCount": 3,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "FIX-CONFIG-FIRST",
+      "retryReason": "ALE/distribution error is configuration, not payload.",
+      "owner": "BASIS",
+      "action": "Fix ALE distribution model / partner profile (WE20), then re-dispatch",
+      "duplicateRiskDocnums": [],
+      "score": 1160
+    },
+    {
+      "id": "C006",
+      "key": "inbound|ORDERS|51|sales document <n> already exists for purchase order <val>",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "51",
+      "statusLabel": "Application document not posted",
+      "category": "application-error",
+      "signature": "sales document <n> already exists for purchase order <val>",
+      "exampleText": "Sales document 120045 already exists for purchase order 'PO-9001'",
+      "count": 1,
+      "docnums": [
+        "100000102"
+      ],
+      "partners": [
+        "CUST-1001"
+      ],
+      "oldestAt": "2026-12-28T09:10:00Z",
+      "newestAt": "2026-12-28T09:10:00Z",
+      "oldestAgeHours": 47.8,
+      "slaHours": 24,
+      "breachCount": 1,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "Duplicate-posting risk: the same reference already posted in another IDoc.",
+      "owner": "functional",
+      "action": "Fix the application/data error named in the status text, then reprocess",
+      "duplicateRiskDocnums": [
+        "100000102"
+      ],
+      "score": 1127
+    },
+    {
+      "id": "C007",
+      "key": "inbound|ORDERS|56|partner profile not found for partner <val>",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "56",
+      "statusLabel": "IDoc with errors added",
+      "category": "ale-error",
+      "signature": "partner profile not found for partner <val>",
+      "exampleText": "Partner profile not found for partner 'CUST-9999'",
+      "count": 2,
+      "docnums": [
+        "100000501",
+        "100000502"
+      ],
+      "partners": [
+        "CUST-9999"
+      ],
+      "oldestAt": "2026-12-29T11:00:00Z",
+      "newestAt": "2026-12-29T11:00:00Z",
+      "oldestAgeHours": 22,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "FIX-CONFIG-FIRST",
+      "retryReason": "Typically a missing/incorrect partner profile or process code.",
+      "owner": "receiver-config",
+      "action": "Fix partner profile / process code (WE20) or ALE customising, then reprocess",
+      "duplicateRiskDocnums": [],
+      "score": 1070.9
+    },
+    {
+      "id": "C008",
+      "key": "inbound|ORDERS|64|idoc ready to be transferred to application",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "64",
+      "statusLabel": "IDoc ready to be transferred to application",
+      "category": "ready",
+      "signature": "idoc ready to be transferred to application",
+      "exampleText": "IDoc ready to be transferred to application",
+      "count": 1,
+      "docnums": [
+        "100000701"
+      ],
+      "partners": [
+        "CUST-1002"
+      ],
+      "oldestAt": "2026-12-30T08:30:00Z",
+      "newestAt": "2026-12-30T08:30:00Z",
+      "oldestAgeHours": 0.5,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "SAFE-REPROCESS",
+      "retryReason": "Waiting for transfer; nothing posted yet.",
+      "owner": "BASIS",
+      "action": "Transfer to application (BD87 / RBDAPP01 plan)",
+      "duplicateRiskDocnums": [],
+      "score": 1060
+    },
+    {
+      "id": "C009",
+      "key": "inbound|ORDERS|53|application document <n> posted",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "53",
+      "statusLabel": "Application document posted",
+      "category": "posted",
+      "signature": "application document <n> posted",
+      "exampleText": "Application document 120045 posted",
+      "count": 2,
+      "docnums": [
+        "100000101",
+        "100000103"
+      ],
+      "partners": [
+        "CUST-1001",
+        "CUST-1002"
+      ],
+      "oldestAt": "2026-12-28T09:00:00Z",
+      "newestAt": "2026-12-29T10:00:00Z",
+      "oldestAgeHours": 48,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "Reprocessing would post the document a second time.",
+      "owner": "functional",
+      "action": "None — already posted",
+      "duplicateRiskDocnums": [],
+      "score": 22
+    },
+    {
+      "id": "C010",
+      "key": "inbound|PAYEXT|68|error no further processing",
+      "direction": "inbound",
+      "mestyp": "PAYEXT",
+      "status": "68",
+      "statusLabel": "Error - no further processing",
+      "category": "final",
+      "signature": "error no further processing",
+      "exampleText": "Error - no further processing",
+      "count": 1,
+      "docnums": [
+        "100000603"
+      ],
+      "partners": [
+        "BANK-4001"
+      ],
+      "oldestAt": "2026-12-20T08:00:00Z",
+      "newestAt": "2026-12-20T08:00:00Z",
+      "oldestAgeHours": 241,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "SAP marks this IDoc as not further processable.",
+      "owner": "functional",
+      "action": "Final state. Create a corrected new IDoc via the sender if still needed",
+      "duplicateRiskDocnums": [],
+      "score": 20
+    },
+    {
+      "id": "C011",
+      "key": "inbound|DESADV|53|application document <n> posted",
+      "direction": "inbound",
+      "mestyp": "DESADV",
+      "status": "53",
+      "statusLabel": "Application document posted",
+      "category": "posted",
+      "signature": "application document <n> posted",
+      "exampleText": "Application document 490001 posted",
+      "count": 1,
+      "docnums": [
+        "100000210"
+      ],
+      "partners": [
+        "SUPP-2001"
+      ],
+      "oldestAt": "2026-12-29T07:00:00Z",
+      "newestAt": "2026-12-29T07:00:00Z",
+      "oldestAgeHours": 26,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "Reprocessing would post the document a second time.",
+      "owner": "functional",
+      "action": "None — already posted",
+      "duplicateRiskDocnums": [],
+      "score": 11.1
+    },
+    {
+      "id": "C012",
+      "key": "inbound|ORDERS|69|idoc was edited",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "69",
+      "statusLabel": "IDoc was edited",
+      "category": "edited",
+      "signature": "idoc was edited",
+      "exampleText": "IDoc was edited",
+      "count": 1,
+      "docnums": [
+        "100000601"
+      ],
+      "partners": [
+        "CUST-1001"
+      ],
+      "oldestAt": "2026-12-29T12:00:00Z",
+      "newestAt": "2026-12-29T12:00:00Z",
+      "oldestAgeHours": 21,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "Edited IDocs must not be blindly reprocessed alongside the original.",
+      "owner": "functional",
+      "action": "Edited copy: verify against its original (70) before any use",
+      "duplicateRiskDocnums": [],
+      "score": 10.9
+    },
+    {
+      "id": "C013",
+      "key": "inbound|ORDERS|70|original of an idoc which was edited",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "70",
+      "statusLabel": "Original of an IDoc which was edited",
+      "category": "edited",
+      "signature": "original of an idoc which was edited",
+      "exampleText": "Original of an IDoc which was edited",
+      "count": 1,
+      "docnums": [
+        "100000602"
+      ],
+      "partners": [
+        "CUST-1001"
+      ],
+      "oldestAt": "2026-12-29T11:55:00Z",
+      "newestAt": "2026-12-29T11:55:00Z",
+      "oldestAgeHours": 21.1,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "Reprocessing the original duplicates the edited copy.",
+      "owner": "functional",
+      "action": "Original of an edited pair: process the edited copy only, if at all",
+      "duplicateRiskDocnums": [],
+      "score": 10.9
+    },
+    {
+      "id": "C014",
+      "key": "inbound|ORDERS|99|custom status from enhancement",
+      "direction": "inbound",
+      "mestyp": "ORDERS",
+      "status": "99",
+      "statusLabel": "Unknown status 99",
+      "category": "unknown",
+      "signature": "custom status from enhancement",
+      "exampleText": "Custom status from enhancement",
+      "count": 1,
+      "docnums": [
+        "100000604"
+      ],
+      "partners": [
+        "CUST-1002"
+      ],
+      "oldestAt": "2026-12-29T13:00:00Z",
+      "newestAt": "2026-12-29T13:00:00Z",
+      "oldestAgeHours": 20,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "UNKNOWN",
+      "retryReason": "Unknown status 99 for inbound — flagged, never guessed. Check WE02 status help.",
+      "owner": "functional",
+      "action": "Identify the status in WE02 before any action",
+      "duplicateRiskDocnums": [],
+      "score": 10.8
+    },
+    {
+      "id": "C015",
+      "key": "outbound|INVOIC|12|dispatch ok",
+      "direction": "outbound",
+      "mestyp": "INVOIC",
+      "status": "12",
+      "statusLabel": "Dispatch OK",
+      "category": "posted",
+      "signature": "dispatch ok",
+      "exampleText": "Dispatch OK",
+      "count": 1,
+      "docnums": [
+        "100000320"
+      ],
+      "partners": [
+        "CUST-1001"
+      ],
+      "oldestAt": "2026-12-29T15:00:00Z",
+      "newestAt": "2026-12-29T15:00:00Z",
+      "oldestAgeHours": 18,
+      "slaHours": 48,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "Re-dispatch would send the message again.",
+      "owner": "BASIS",
+      "action": "None — dispatched",
+      "duplicateRiskDocnums": [],
+      "score": 10.8
+    },
+    {
+      "id": "C016",
+      "key": "outbound|DESADV|03|data passed to port ok",
+      "direction": "outbound",
+      "mestyp": "DESADV",
+      "status": "03",
+      "statusLabel": "Data passed to port OK",
+      "category": "posted",
+      "signature": "data passed to port ok",
+      "exampleText": "Data passed to port OK",
+      "count": 1,
+      "docnums": [
+        "100000702"
+      ],
+      "partners": [
+        "CUST-1001"
+      ],
+      "oldestAt": "2026-12-30T07:00:00Z",
+      "newestAt": "2026-12-30T07:00:00Z",
+      "oldestAgeHours": 2,
+      "slaHours": 24,
+      "breachCount": 0,
+      "critical": true,
+      "stuckCount": 0,
+      "retrySafety": "DO-NOT-REPROCESS",
+      "retryReason": "Re-dispatch would send the message again.",
+      "owner": "BASIS",
+      "action": "None — already handed to the port",
+      "duplicateRiskDocnums": [],
+      "score": 10.1
+    }
+  ],
+  "agingBuckets": [
+    {
+      "bucket": "<4h",
+      "count": 1
+    },
+    {
+      "bucket": "4-24h",
+      "count": 2
+    },
+    {
+      "bucket": "1-3d",
+      "count": 6
+    },
+    {
+      "bucket": "3-7d",
+      "count": 21
+    },
+    {
+      "bucket": ">7d",
+      "count": 0
+    }
+  ],
+  "slaBreaches": [
+    {
+      "docnum": "100000001",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-24T08:15:00Z",
+      "ageHours": 144.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000004",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-24T08:15:00Z",
+      "ageHours": 144.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000007",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-24T08:15:00Z",
+      "ageHours": 144.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000002",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-25T08:15:00Z",
+      "ageHours": 120.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000005",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-25T08:15:00Z",
+      "ageHours": 120.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000008",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-25T08:15:00Z",
+      "ageHours": 120.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000401",
+      "mestyp": "DELVRY",
+      "direction": "outbound",
+      "status": "29",
+      "partner": "WHSE-3001",
+      "createdAt": "2026-12-25T09:00:00Z",
+      "ageHours": 120,
+      "slaHours": 48,
+      "clusterId": "C005"
+    },
+    {
+      "docnum": "100000402",
+      "mestyp": "DELVRY",
+      "direction": "outbound",
+      "status": "29",
+      "partner": "WHSE-3001",
+      "createdAt": "2026-12-25T09:00:00Z",
+      "ageHours": 120,
+      "slaHours": 48,
+      "clusterId": "C005"
+    },
+    {
+      "docnum": "100000403",
+      "mestyp": "DELVRY",
+      "direction": "outbound",
+      "status": "29",
+      "partner": "WHSE-3001",
+      "createdAt": "2026-12-25T09:00:00Z",
+      "ageHours": 120,
+      "slaHours": 48,
+      "clusterId": "C005"
+    },
+    {
+      "docnum": "100000003",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-26T08:15:00Z",
+      "ageHours": 96.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000006",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-26T08:15:00Z",
+      "ageHours": 96.8,
+      "slaHours": 24,
+      "clusterId": "C001"
+    },
+    {
+      "docnum": "100000311",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "02",
+      "partner": "CUST-1002",
+      "createdAt": "2026-12-26T14:00:00Z",
+      "ageHours": 91,
+      "slaHours": 48,
+      "clusterId": "C004"
+    },
+    {
+      "docnum": "100000312",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "02",
+      "partner": "CUST-1002",
+      "createdAt": "2026-12-26T14:00:00Z",
+      "ageHours": 91,
+      "slaHours": 48,
+      "clusterId": "C004"
+    },
+    {
+      "docnum": "100000313",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "02",
+      "partner": "CUST-1002",
+      "createdAt": "2026-12-26T14:00:00Z",
+      "ageHours": 91,
+      "slaHours": 48,
+      "clusterId": "C004"
+    },
+    {
+      "docnum": "100000314",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "02",
+      "partner": "CUST-1002",
+      "createdAt": "2026-12-26T14:00:00Z",
+      "ageHours": 91,
+      "slaHours": 48,
+      "clusterId": "C004"
+    },
+    {
+      "docnum": "100000201",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "createdAt": "2026-12-27T06:00:00Z",
+      "ageHours": 75,
+      "slaHours": 24,
+      "clusterId": "C002"
+    },
+    {
+      "docnum": "100000202",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "createdAt": "2026-12-27T06:00:00Z",
+      "ageHours": 75,
+      "slaHours": 24,
+      "clusterId": "C002"
+    },
+    {
+      "docnum": "100000203",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "createdAt": "2026-12-27T06:00:00Z",
+      "ageHours": 75,
+      "slaHours": 24,
+      "clusterId": "C002"
+    },
+    {
+      "docnum": "100000204",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "createdAt": "2026-12-27T06:00:00Z",
+      "ageHours": 75,
+      "slaHours": 24,
+      "clusterId": "C002"
+    },
+    {
+      "docnum": "100000205",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "createdAt": "2026-12-27T06:00:00Z",
+      "ageHours": 75,
+      "slaHours": 24,
+      "clusterId": "C002"
+    },
+    {
+      "docnum": "100000206",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "createdAt": "2026-12-27T06:00:00Z",
+      "ageHours": 75,
+      "slaHours": 24,
+      "clusterId": "C002"
+    },
+    {
+      "docnum": "100000301",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-27T12:00:00Z",
+      "ageHours": 69,
+      "slaHours": 48,
+      "clusterId": "C003"
+    },
+    {
+      "docnum": "100000302",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-27T12:00:00Z",
+      "ageHours": 69,
+      "slaHours": 48,
+      "clusterId": "C003"
+    },
+    {
+      "docnum": "100000303",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-27T12:00:00Z",
+      "ageHours": 69,
+      "slaHours": 48,
+      "clusterId": "C003"
+    },
+    {
+      "docnum": "100000304",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-27T12:00:00Z",
+      "ageHours": 69,
+      "slaHours": 48,
+      "clusterId": "C003"
+    },
+    {
+      "docnum": "100000305",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-27T12:00:00Z",
+      "ageHours": 69,
+      "slaHours": 48,
+      "clusterId": "C003"
+    },
+    {
+      "docnum": "100000102",
+      "mestyp": "ORDERS",
+      "direction": "inbound",
+      "status": "51",
+      "partner": "CUST-1001",
+      "createdAt": "2026-12-28T09:10:00Z",
+      "ageHours": 47.8,
+      "slaHours": 24,
+      "clusterId": "C006"
+    }
+  ],
+  "stuckCollect": [
+    {
+      "docnum": "100000201",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "ageHours": 75,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000202",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "ageHours": 75,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000203",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "ageHours": 75,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000204",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "ageHours": 75,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000205",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "ageHours": 75,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000206",
+      "mestyp": "DESADV",
+      "direction": "inbound",
+      "status": "64",
+      "partner": "SUPP-2001",
+      "ageHours": 75,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000301",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "ageHours": 69,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000302",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "ageHours": 69,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000303",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "ageHours": 69,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000304",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "ageHours": 69,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    },
+    {
+      "docnum": "100000305",
+      "mestyp": "INVOIC",
+      "direction": "outbound",
+      "status": "30",
+      "partner": "CUST-1001",
+      "ageHours": 69,
+      "profileMode": "collect",
+      "note": "Partner profile collects — batch/dispatch job may be missing or the collect setting was forgotten."
+    }
+  ],
+  "duplicateRisks": [
+    {
+      "mestyp": "ORDERS",
+      "partner": "CUST-1001",
+      "reference": "PO-9001",
+      "referenceField": "EXTERNAL_REFERENCE",
+      "postedDocnums": [
+        "100000101"
+      ],
+      "riskDocnums": [
+        "100000102"
+      ]
+    }
+  ],
+  "errorRateByPartner": [
+    {
+      "key": "WHSE-3001",
+      "total": 3,
+      "errors": 3,
+      "errorRatePct": 100
+    },
+    {
+      "key": "CUST-9999",
+      "total": 2,
+      "errors": 2,
+      "errorRatePct": 100
+    },
+    {
+      "key": "CUST-1002",
+      "total": 7,
+      "errors": 4,
+      "errorRatePct": 57.1
+    },
+    {
+      "key": "CUST-1001",
+      "total": 19,
+      "errors": 9,
+      "errorRatePct": 47.4
+    },
+    {
+      "key": "SUPP-2001",
+      "total": 7,
+      "errors": 0,
+      "errorRatePct": 0
+    },
+    {
+      "key": "BANK-4001",
+      "total": 1,
+      "errors": 0,
+      "errorRatePct": 0
+    }
+  ],
+  "errorRateByMessageType": [
+    {
+      "key": "DELVRY",
+      "total": 3,
+      "errors": 3,
+      "errorRatePct": 100
+    },
+    {
+      "key": "ORDERS",
+      "total": 17,
+      "errors": 11,
+      "errorRatePct": 64.7
+    },
+    {
+      "key": "INVOIC",
+      "total": 10,
+      "errors": 4,
+      "errorRatePct": 40
+    },
+    {
+      "key": "DESADV",
+      "total": 8,
+      "errors": 0,
+      "errorRatePct": 0
+    },
+    {
+      "key": "PAYEXT",
+      "total": 1,
+      "errors": 0,
+      "errorRatePct": 0
+    }
+  ],
+  "actions": [
+    {
+      "owner": "functional",
+      "action": "Fix the application/data error named in the status text, then reprocess",
+      "clusters": [
+        "C001",
+        "C006"
+      ],
+      "count": 9
+    },
+    {
+      "owner": "BASIS",
+      "action": "Transfer to application (BD87 / RBDAPP01 plan)",
+      "clusters": [
+        "C002",
+        "C008"
+      ],
+      "count": 7
+    },
+    {
+      "owner": "BASIS",
+      "action": "Dispatch (BD87 / RSEOUT00 plan); check collect setting in WE20",
+      "clusters": [
+        "C003"
+      ],
+      "count": 5
+    },
+    {
+      "owner": "BASIS",
+      "action": "Check port/RFC destination health, then re-dispatch",
+      "clusters": [
+        "C004"
+      ],
+      "count": 4
+    },
+    {
+      "owner": "BASIS",
+      "action": "Fix ALE distribution model / partner profile (WE20), then re-dispatch",
+      "clusters": [
+        "C005"
+      ],
+      "count": 3
+    },
+    {
+      "owner": "receiver-config",
+      "action": "Fix partner profile / process code (WE20) or ALE customising, then reprocess",
+      "clusters": [
+        "C007"
+      ],
+      "count": 2
+    }
+  ],
+  "batchPlan": {
+    "note": "PLAN ONLY — this tool never connects to SAP and never reprocesses. A human executes (or not) in BD87 after fixing causes and confirming duplicates.",
+    "batchSize": 4,
+    "batches": [
+      {
+        "batch": 1,
+        "clusterId": "C002",
+        "mestyp": "DESADV",
+        "status": "64",
+        "docnums": [
+          "100000201",
+          "100000202",
+          "100000203",
+          "100000204"
+        ],
+        "note": "BD87: process in background after confirming no predecessor/duplicate issue"
+      },
+      {
+        "batch": 2,
+        "clusterId": "C002",
+        "mestyp": "DESADV",
+        "status": "64",
+        "docnums": [
+          "100000205",
+          "100000206"
+        ],
+        "note": "BD87: process in background after confirming no predecessor/duplicate issue"
+      },
+      {
+        "batch": 3,
+        "clusterId": "C003",
+        "mestyp": "INVOIC",
+        "status": "30",
+        "docnums": [
+          "100000301",
+          "100000302",
+          "100000303",
+          "100000304"
+        ],
+        "note": "BD87/RSEOUT00: dispatch after confirming port/RFC health"
+      },
+      {
+        "batch": 4,
+        "clusterId": "C003",
+        "mestyp": "INVOIC",
+        "status": "30",
+        "docnums": [
+          "100000305"
+        ],
+        "note": "BD87/RSEOUT00: dispatch after confirming port/RFC health"
+      },
+      {
+        "batch": 5,
+        "clusterId": "C004",
+        "mestyp": "INVOIC",
+        "status": "02",
+        "docnums": [
+          "100000311",
+          "100000312",
+          "100000313",
+          "100000314"
+        ],
+        "note": "BD87/RSEOUT00: dispatch after confirming port/RFC health"
+      },
+      {
+        "batch": 6,
+        "clusterId": "C008",
+        "mestyp": "ORDERS",
+        "status": "64",
+        "docnums": [
+          "100000701"
+        ],
+        "note": "BD87: process in background after confirming no predecessor/duplicate issue"
+      }
+    ],
+    "exclusions": [
+      {
+        "clusterId": "C001",
+        "mestyp": "ORDERS",
+        "status": "51",
+        "retrySafety": "FIX-DATA-FIRST",
+        "count": 8,
+        "docnums": [
+          "100000001",
+          "100000002",
+          "100000003",
+          "100000004",
+          "100000005",
+          "100000006",
+          "100000007",
+          "100000008"
+        ],
+        "reason": "FIX-DATA-FIRST: Reprocessing unchanged data reproduces the same application error."
+      },
+      {
+        "clusterId": "C005",
+        "mestyp": "DELVRY",
+        "status": "29",
+        "retrySafety": "FIX-CONFIG-FIRST",
+        "count": 3,
+        "docnums": [
+          "100000401",
+          "100000402",
+          "100000403"
+        ],
+        "reason": "FIX-CONFIG-FIRST: ALE/distribution error is configuration, not payload."
+      },
+      {
+        "clusterId": "C006",
+        "mestyp": "ORDERS",
+        "status": "51",
+        "retrySafety": "DO-NOT-REPROCESS",
+        "count": 1,
+        "docnums": [
+          "100000102"
+        ],
+        "reason": "DO-NOT-REPROCESS: Duplicate-posting risk: the same reference already posted in another IDoc."
+      },
+      {
+        "clusterId": "C007",
+        "mestyp": "ORDERS",
+        "status": "56",
+        "retrySafety": "FIX-CONFIG-FIRST",
+        "count": 2,
+        "docnums": [
+          "100000501",
+          "100000502"
+        ],
+        "reason": "FIX-CONFIG-FIRST: Typically a missing/incorrect partner profile or process code."
+      },
+      {
+        "clusterId": "C014",
+        "mestyp": "ORDERS",
+        "status": "99",
+        "retrySafety": "UNKNOWN",
+        "count": 1,
+        "docnums": [
+          "100000604"
+        ],
+        "reason": "UNKNOWN: Unknown status 99 for inbound — flagged, never guessed. Check WE02 status help."
+      }
+    ]
+  },
+  "diff": {
+    "newClusters": [
+      {
+        "key": "inbound|DESADV|53|application document <n> posted",
+        "count": 1
+      },
+      {
+        "key": "inbound|DESADV|64|idoc ready to be transferred to application",
+        "count": 6
+      },
+      {
+        "key": "inbound|ORDERS|51|sales document <n> already exists for purchase order <val>",
+        "count": 1
+      },
+      {
+        "key": "inbound|ORDERS|56|partner profile not found for partner <val>",
+        "count": 2
+      },
+      {
+        "key": "inbound|ORDERS|64|idoc ready to be transferred to application",
+        "count": 1
+      },
+      {
+        "key": "inbound|ORDERS|69|idoc was edited",
+        "count": 1
+      },
+      {
+        "key": "inbound|ORDERS|70|original of an idoc which was edited",
+        "count": 1
+      },
+      {
+        "key": "inbound|ORDERS|99|custom status from enhancement",
+        "count": 1
+      },
+      {
+        "key": "inbound|PAYEXT|68|error no further processing",
+        "count": 1
+      },
+      {
+        "key": "outbound|DELVRY|29|no partner profile for partner <val> message type delvry",
+        "count": 3
+      },
+      {
+        "key": "outbound|DESADV|03|data passed to port ok",
+        "count": 1
+      },
+      {
+        "key": "outbound|INVOIC|02|error passing data to port <val> rfc destination unavailable",
+        "count": 4
+      },
+      {
+        "key": "outbound|INVOIC|12|dispatch ok",
+        "count": 1
+      },
+      {
+        "key": "outbound|INVOIC|30|idoc ready for dispatch ale",
+        "count": 5
+      }
+    ],
+    "resolvedClusters": [
+      {
+        "key": "outbound|INVOIC|05|translation error in mapping <val>",
+        "count": 3
+      }
+    ],
+    "persistingClusters": [
+      {
+        "key": "inbound|ORDERS|51|material <val> does not exist in plant <n> for order <doc>",
+        "previousCount": 5,
+        "currentCount": 8,
+        "delta": 3
+      },
+      {
+        "key": "inbound|ORDERS|53|application document <n> posted",
+        "previousCount": 1,
+        "currentCount": 2,
+        "delta": 1
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "edidc.csv",
+      "sha256": "11b68f4c8636d9e1233a58d27f0ed2b22c99b1b0030dfd3dec130e38378e4dd8",
+      "rows": 39
+    },
+    {
+      "name": "edids.csv",
+      "sha256": "86e0206866768ac0563c9d167ab8d4bcff1ccc7023f236a72ab3bec30c5082f4",
+      "rows": 39
+    },
+    {
+      "name": "partner-profiles.csv",
+      "sha256": "6a32a5baf6f393d5825e646ae10a12c103a995ffa692431e65d883904210b73f",
+      "rows": 4
+    },
+    {
+      "name": "config.json",
+      "sha256": "f275771a78ebd8492aead49a670cbf7518d7c13d0e867656014f2c45b568c77d",
+      "rows": 1
+    }
+  ],
+  "warnings": [
+    "1 IDoc(s) carry a status code not in the semantics table — flagged UNKNOWN, never guessed.",
+    "1 duplicate-posting risk reference(s): same partner/message type/reference already posted in another IDoc."
+  ]
+}

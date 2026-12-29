@@ -1,0 +1,203 @@
+# sap-idoc-triage
+
+![sap-idoc-triage](assets/readme-banner.png)
+
+**Offline SAP IDoc error triage from EDIDC/EDIDS exports.** AMS and interface teams
+drown in WE02/WE05/BD87 lists: hundreds of rows, no grouping by cause, no answer to
+"what is safe to reprocess, what will duplicate, and who fixes what". This tool takes
+plain exports and produces root-cause clusters, a retry-safety classification per
+cluster, aging/SLA evidence, duplicate-posting warnings and an ordered BD87 batch
+**plan** — as Markdown/HTML/JSON audit evidence with SHA-256 input hashes.
+
+- **Offline and read-only.** Never connects to SAP, never reprocesses anything.
+  The batch plan is for a human to execute (or not) in BD87.
+- **Zero runtime dependencies.** TypeScript, Node ≥ 20, MIT.
+- **Deterministic** with `--as-of`: same inputs, same report, byte for byte.
+- **Anonymiser** (`--anonymise`): partners/users become stable hashed pseudonyms
+  (`PARTNER-<sha256[:8]>`) so reports can be shared outside the team.
+
+## Quick start (clone-and-run)
+
+Not published to npm yet — run from a clone:
+
+```bash
+git clone https://github.com/Ajayprakashk7/sap-idoc-triage.git
+cd sap-idoc-triage
+npm install
+npm run build
+node dist/cli.js analyze examples/sample-exports \
+  --previous examples/previous-exports \
+  --as-of 2026-12-30T09:00:00Z --out examples --name sample-report --fail-on never
+```
+
+Real captured output on the bundled fictional backlog (39 IDocs):
+
+```text
+Verdict: CRITICAL-BACKLOG — 39 IDocs, 30 open, 18 errors, 16 clusters, 27 SLA breaches, 11 stuck, 1 duplicate risks.
+  C001 inbound ORDERS/51 x8 FIX-DATA-FIRST — material <val> does not exist in plant <n> for order <doc>
+  C002 inbound DESADV/64 x6 SAFE-REPROCESS — idoc ready to be transferred to application
+  C003 outbound INVOIC/30 x5 SAFE-REPROCESS — idoc ready for dispatch ale
+  C004 outbound INVOIC/02 x4 SAFE-REPROCESS — error passing data to port <val> rfc destination unavailable
+  C005 outbound DELVRY/29 x3 FIX-CONFIG-FIRST — no partner profile for partner <val> message type delvry
+Reports: examples/sample-report.md/.html/.json
+```
+
+The full generated report is in [`examples/sample-report.md`](examples/sample-report.md)
+(also `.html` / `.json`). A clean fixture (`examples/clean-exports`) verdicts `HEALTHY`.
+
+## How to export from SAP
+
+You need two files in one folder; a third is optional. No add-on, no RFC, no credentials.
+
+### 1. `edidc.csv` (required) — control records
+
+SE16/SE16N on table **EDIDC**, filter `CREDAT` to your window (and `MESTYP`/`STATUS`
+if you want a slice), select fields, export to CSV (ALV semicolon/tab exports work too):
+
+`DOCNUM, DIRECT, STATUS, MESTYP, IDOCTP, SNDPRN, RCVPRN, SNDPOR, RCVPOR, CREDAT, CRETIM`
+
+`DIRECT`: `1` = outbound, `2` = inbound. Optionally add an `EXTERNAL_REFERENCE`
+column (e.g. the partner's PO/delivery/invoice number from your mapping or a
+WE02/WE05 list enhancement; `REFEXT`/`REFERENCE`/`REFINT`/`REFGRP`/`REFMES` are
+also accepted) — it powers duplicate-posting detection. Alternatively export the
+WE02/WE05 list and rename columns to the names above.
+
+### 2. `edids.csv` (strongly recommended) — status history
+
+SE16/SE16N on **EDIDS** for the same DOCNUM range:
+
+`DOCNUM, STATUS, STATXT, STACOD, LOGDAT, LOGTIM, UNAME`
+
+`STATXT` is the human status text that gets normalised into root-cause signatures.
+If your export has message class/number instead (`ARBGB`, `MSGNO`, `MSGV1..MSGV4`),
+those are accepted too. **Without EDIDS the run is degraded**: clusters fall back to
+status code only and the verdict is `INCOMPLETE` — flagged, never papered over.
+
+### 3. `partner-profiles.csv` (optional) — WE20 summary
+
+`partner, messageType, direction, processCode, mode` where `mode` is `immediate`
+or `collect` (SAP `OUTMOD` values `2`/`4` are read as collect). Used to explain
+stuck-in-collect IDocs: a forgotten collect setting looks different from a dead
+dispatch job, and the report says which.
+
+### 4. `config.json` (optional)
+
+```json
+{
+  "slaHours": { "ORDERS": 24, "DESADV": 24, "INVOIC": 48 },
+  "defaultSlaHours": 72,
+  "asOf": "2026-12-30T09:00:00Z",
+  "stuckCollectHours": 4,
+  "batchSize": 100,
+  "criticalMessageTypes": ["ORDERS", "DESADV", "INVOIC", "DELVRY", "PAYEXT"],
+  "businessCalendar": { "enabled": false, "weekendDays": [0, 6], "holidays": [] }
+}
+```
+
+`node dist/cli.js init my-exports` writes templates; `schemas` prints the layout;
+`statuses` prints the full status/retry-safety catalogue.
+
+## What it computes
+
+- **Root-cause clusters** — status text normalised into a signature (quoted values,
+  dates, document numbers, partner/material/customer ids stripped), clustered by
+  direction + message type + status + signature, ranked by count, SLA breaches,
+  business-critical message types (ORDERS, DESADV, INVOIC, DELVRY, PAYEXT, …),
+  oldest age and duplicate risk.
+- **Retry safety per cluster** — `SAFE-REPROCESS` (64 ready, 30 collect, transient
+  port errors 02/11/20), `FIX-DATA-FIRST` (51 application errors),
+  `FIX-CONFIG-FIRST` (56 partner profile, 29/21/65 ALE, 05 translation),
+  `DO-NOT-REPROCESS` (53 posted, 68 final, 69/70 edited pair, 66 waiting for
+  predecessor, acknowledgement-waiting outbound, duplicate-risk), `UNKNOWN`
+  (unlisted status codes — flagged, never guessed).
+- **Duplicate-posting risk** — same message type + partner + reference with one
+  IDoc already posted and another still open: the open one is excluded from the
+  batch plan with the reason stated.
+- **Aging & SLA** — buckets (<4h, 4–24h, 1–3d, 3–7d, >7d), breach list per
+  message-type SLA (optional business-calendar age), stuck-in-collect detection
+  (30/64 older than threshold, cross-checked against the WE20 mode).
+- **Error rates** by partner and message type; **action list** grouped by owner
+  (sender-data, receiver-config, BASIS, functional).
+- **BD87 batch plan** — SAFE clusters only, ordered by rank, chunked to
+  `--batch-size`, every exclusion listed with its reason. Plan only.
+- **Snapshot diff** (`--previous <dir>`) — new / resolved / persisting clusters
+  between two exports, so a daily run shows trend, not just state.
+- **Verdict** — `HEALTHY` / `ATTENTION` / `CRITICAL-BACKLOG` / `INCOMPLETE`.
+  Critical = a business-critical message type breaching SLA, ≥10 breaches,
+  oldest open >7d, or duplicate risk combined with breaches.
+- **CI exit codes** — `2` CRITICAL-BACKLOG, `1` ATTENTION/INCOMPLETE gate,
+  `0` pass, `64` usage error. `--fail-on attention|critical|never`.
+
+## Status / retry-safety catalogue (extract)
+
+Full table: `node dist/cli.js statuses`, and an appendix in every report.
+
+| Dir | Status | Meaning | Category | Default retry safety |
+|---|---|---|---|---|
+| in | 51 | Application document not posted | application-error | FIX-DATA-FIRST |
+| in | 53 | Application document posted | posted | DO-NOT-REPROCESS |
+| in | 56 | IDoc with errors added | ale-error | FIX-CONFIG-FIRST |
+| in | 64 | Ready to be transferred to application | ready | SAFE-REPROCESS |
+| in | 66 | Waiting for predecessor IDoc | collect | DO-NOT-REPROCESS |
+| in | 68 | Error – no further processing | final | DO-NOT-REPROCESS |
+| in | 69/70 | Edited IDoc / its original | edited | DO-NOT-REPROCESS |
+| out | 30 | Ready for dispatch (ALE) | collect | SAFE-REPROCESS |
+| out | 29 | Error in ALE service | ale-error | FIX-CONFIG-FIRST |
+| out | 02/11/20 | Port / dispatch / trigger error | port-error | SAFE-REPROCESS |
+| out | 05 | Error during translation | port-error | FIX-CONFIG-FIRST |
+| out | 12/03 | Dispatch OK / passed to port OK | posted | DO-NOT-REPROCESS |
+| out | 14/15/22 | Acknowledgement expected | collect | DO-NOT-REPROCESS |
+
+Retry safety is a conservative triage default, not an instruction: confirm
+duplicates and predecessor state in WE02/BD87 before any manual reprocessing.
+
+## Library use
+
+```ts
+import { loadDataset, analyze, renderMarkdown } from "sap-idoc-triage";
+const analysis = analyze(loadDataset("exports"), Date.parse("2026-12-30T09:00:00Z"));
+console.log(analysis.verdict, analysis.clusters[0]);
+```
+
+## How this differs
+
+- **WE02/WE05/BD87** are in-system row lists and the reprocessing transaction
+  itself. They don't group by root cause, classify retry safety, age against
+  SLA, or produce shareable evidence — and BD87 will happily reprocess a
+  duplicate if you select it. This tool is the offline analysis layer *before*
+  BD87; it plans, a human executes.
+- **WLF_IDOC / IDoc monitoring in-system** similarly lives inside one system and
+  shows status counts, not cross-export root-cause clusters or snapshot diffs.
+- **Commercial AI agents** (e.g. BTP-hosted IDoc grouping agents) group by cause
+  inside your landscape for a subscription and data egress to their platform.
+  This is the maintained-open-source, offline, $0 counterpart: exports in,
+  evidence out, nothing leaves the machine. (No maintained open-source offline
+  equivalent was found in research on 2026-12-30 — corrections welcome via issue.)
+
+## Limitations
+
+- Analysis quality is bounded by the export: no EDIDS → degraded/INCOMPLETE;
+  no reference column → no duplicate detection; truncated STATXT → coarser clusters.
+- Signatures are text normalisation, not semantics: two wordings of one cause
+  stay two clusters; one wording covering two causes stays one. Read the example text.
+- Retry-safety defaults cannot see application state (e.g. a 51 whose cause was
+  already fixed, a 52 partially posted). They are deliberately conservative.
+- Timestamps are treated as UTC; export in a consistent timezone and set `--as-of`
+  in the same frame. Business-calendar mode excludes whole weekend/holiday days,
+  not shift patterns.
+- Segment-level (EDIDD) analysis is out of scope: this triages control/status
+  records, it does not validate payload content.
+
+## Privacy
+
+Fixtures in this repo are fictional. Your exports may contain partner numbers and
+user names: keep them local, and use `--anonymise` before sharing a report.
+DOCNUMs and message types are kept under anonymisation because they are the
+evidence keys a reviewer re-checks in WE02.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [ISSUES.md](ISSUES.md) for good-first
+issues. `npm test` runs the full suite (build + `node --test`).
+
+MIT © Ajay Prakash

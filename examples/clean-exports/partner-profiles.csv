@@ -1,0 +1,5 @@
+partner,messageType,direction,processCode,mode
+CUST-1001,ORDERS,inbound,ORDE,immediate
+SUPP-2001,DESADV,inbound,DESA,collect
+CUST-1001,INVOIC,outbound,,collect
+CUST-1002,INVOIC,outbound,,immediate

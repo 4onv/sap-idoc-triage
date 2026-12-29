@@ -1,0 +1,40 @@
+DOCNUM,STATUS,STATXT,STACOD,LOGDAT,LOGTIM,UNAME
+100000001,51,Material 'MAT-7000' does not exist in plant 1000 for order 450001230,,20261224,081500,BATCHUSER
+100000002,51,Material 'MAT-7013' does not exist in plant 2000 for order 450001231,,20261225,081500,BATCHUSER
+100000003,51,Material 'MAT-7026' does not exist in plant 1000 for order 450001232,,20261226,081500,BATCHUSER
+100000004,51,Material 'MAT-7039' does not exist in plant 2000 for order 450001233,,20261224,081500,BATCHUSER
+100000005,51,Material 'MAT-7052' does not exist in plant 1000 for order 450001234,,20261225,081500,BATCHUSER
+100000006,51,Material 'MAT-7065' does not exist in plant 2000 for order 450001235,,20261226,081500,BATCHUSER
+100000007,51,Material 'MAT-7078' does not exist in plant 1000 for order 450001236,,20261224,081500,BATCHUSER
+100000008,51,Material 'MAT-7091' does not exist in plant 2000 for order 450001237,,20261225,081500,BATCHUSER
+100000101,53,Application document 120045 posted,,20261228,090000,BATCHUSER
+100000102,51,Sales document 120045 already exists for purchase order 'PO-9001',,20261228,091000,BATCHUSER
+100000103,53,Application document 120099 posted,,20261229,100000,BATCHUSER
+100000201,64,IDoc ready to be transferred to application,,20261227,060000,BATCHUSER
+100000202,64,IDoc ready to be transferred to application,,20261227,060000,BATCHUSER
+100000203,64,IDoc ready to be transferred to application,,20261227,060000,BATCHUSER
+100000204,64,IDoc ready to be transferred to application,,20261227,060000,BATCHUSER
+100000205,64,IDoc ready to be transferred to application,,20261227,060000,BATCHUSER
+100000206,64,IDoc ready to be transferred to application,,20261227,060000,BATCHUSER
+100000210,53,Application document 490001 posted,,20261229,070000,BATCHUSER
+100000301,30,IDoc ready for dispatch (ALE),,20261227,120000,BATCHUSER
+100000302,30,IDoc ready for dispatch (ALE),,20261227,120000,BATCHUSER
+100000303,30,IDoc ready for dispatch (ALE),,20261227,120000,BATCHUSER
+100000304,30,IDoc ready for dispatch (ALE),,20261227,120000,BATCHUSER
+100000305,30,IDoc ready for dispatch (ALE),,20261227,120000,BATCHUSER
+100000311,02,Error passing data to port 'EDI_PORT_0' RFC destination unavailable,,20261226,140000,BATCHUSER
+100000312,02,Error passing data to port 'EDI_PORT_1' RFC destination unavailable,,20261226,140000,BATCHUSER
+100000313,02,Error passing data to port 'EDI_PORT_0' RFC destination unavailable,,20261226,140000,BATCHUSER
+100000314,02,Error passing data to port 'EDI_PORT_1' RFC destination unavailable,,20261226,140000,BATCHUSER
+100000320,12,Dispatch OK,,20261229,150000,BATCHUSER
+100000401,29,No partner profile for partner 'WHSE-3001' message type DELVRY,,20261225,090000,BATCHUSER
+100000402,29,No partner profile for partner 'WHSE-3001' message type DELVRY,,20261225,090000,BATCHUSER
+100000403,29,No partner profile for partner 'WHSE-3001' message type DELVRY,,20261225,090000,BATCHUSER
+100000501,56,Partner profile not found for partner 'CUST-9999',,20261229,110000,BATCHUSER
+100000502,56,Partner profile not found for partner 'CUST-9999',,20261229,110000,BATCHUSER
+100000601,69,IDoc was edited,,20261229,120000,BATCHUSER
+100000602,70,Original of an IDoc which was edited,,20261229,115500,BATCHUSER
+100000603,68,Error - no further processing,,20261220,080000,BATCHUSER
+100000604,99,Custom status from enhancement,,20261229,130000,BATCHUSER
+100000701,64,IDoc ready to be transferred to application,,20261230,083000,BATCHUSER
+100000702,03,Data passed to port OK,,20261230,070000,BATCHUSER
