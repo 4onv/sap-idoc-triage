@@ -1,0 +1,25 @@
+{
+  "name": "sap-idoc-triage",
+  "version": "1.0.0",
+  "description": "Offline SAP IDoc error triage from EDIDC/EDIDS exports: root-cause clusters, retry-safety classification, aging/SLA, duplicate-posting risk and a BD87 batch plan as audit evidence — no SAP connection, never reprocesses.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ajay Prakash",
+  "homepage": "https://github.com/Ajayprakashk7/sap-idoc-triage",
+  "repository": { "type": "git", "url": "git+https://github.com/Ajayprakashk7/sap-idoc-triage.git" },
+  "bugs": { "url": "https://github.com/Ajayprakashk7/sap-idoc-triage/issues" },
+  "keywords": ["sap","basis","idoc","ale","edi","we02","bd87","triage","sla","audit","offline"],
+  "engines": { "node": ">=20" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" } },
+  "bin": { "sap-idoc-triage": "./dist/cli.js" },
+  "files": ["dist","skills","examples","docs","README.md","LICENSE","CHANGELOG.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "example": "npm run build && node dist/cli.js analyze examples/sample-exports --previous examples/previous-exports --as-of 2026-12-30T09:00:00Z --out examples --name sample-report --fail-on never"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.6.0" }
+}

@@ -1,0 +1,135 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { parseCsv, parseSapDateTime, iso, pick, pickField } from "./csv.js";
+import { padStatus } from "./status.js";
+import type { Config, Dataset, Direction, Idoc, InputFile, PartnerProfile, StatusRecord } from "./types.js";
+
+export const SCHEMAS = `Export folder layout (CSV; comma/semicolon/tab ALV exports all work):
+
+  edidc.csv            REQUIRED  EDIDC control records, one row per IDoc
+    DOCNUM, DIRECT (1=outbound, 2=inbound), STATUS, MESTYP, IDOCTP,
+    SNDPRN, RCVPRN, SNDPOR, RCVPOR, CREDAT (YYYYMMDD), CRETIM (HHMMSS)
+    optional reference: EXTERNAL_REFERENCE (or REFEXT/REFERENCE/REFINT/REFGRP/REFMES)
+  edids.csv            STRONGLY RECOMMENDED  EDIDS status records (history)
+    DOCNUM, STATUS, STATXT (or STACOD, or message class/number: ARBGB/MSGNO + MSGV1..4),
+    LOGDAT, LOGTIM, UNAME
+    Without it the run is degraded/INCOMPLETE: clusters fall back to status code only.
+  partner-profiles.csv optional  WE20 summary
+    partner, messageType, direction, processCode, mode (immediate|collect)
+    (SAP names PARTNER/MESTYP/DIRECT/EVCODE also accepted; OUTMOD 2/4 = collect)
+  config.json          optional
+    { "slaHours": {"ORDERS": 24}, "defaultSlaHours": 72, "asOf": "2026-12-30T09:00:00Z",
+      "stuckCollectHours": 4, "batchSize": 100,
+      "criticalMessageTypes": ["ORDERS","DESADV"],
+      "businessCalendar": {"enabled": false, "weekendDays": [0,6], "holidays": ["2026-12-25"]} }
+
+How to export: SE16/SE16N on EDIDC and EDIDS (filter CREDAT/LOGDAT to your window),
+or WE02/WE05 list -> export. Keep DOCNUM identical in both files. See README.`;
+
+function findFile(dir: string, patterns: RegExp[]): string | null {
+  if (!existsSync(dir)) return null;
+  const names = readdirSync(dir).sort();
+  for (const p of patterns) { const hit = names.find((n) => p.test(n)); if (hit) return hit; }
+  return null;
+}
+function sha256(text: string): string { return createHash("sha256").update(text).digest("hex"); }
+export function directionOf(raw: string): Direction {
+  const v = (raw ?? "").trim().toLowerCase();
+  if (v === "1" || v === "outbound" || v === "out" || v === "o") return "outbound";
+  if (v === "2" || v === "inbound" || v === "in" || v === "i") return "inbound";
+  return "unknown";
+}
+
+export function parseIdocs(rows: Record<string, string>[]): Idoc[] {
+  return rows.map((r) => {
+    const direction = directionOf(pick(r, ["DIRECT", "direction"]));
+    const sndprn = pick(r, ["SNDPRN", "senderPartner", "sender"]);
+    const rcvprn = pick(r, ["RCVPRN", "receiverPartner", "receiver"]);
+    const createdMs = parseSapDateTime(
+      pick(r, ["CREDAT", "createdDate", "createdAt", "created"]),
+      pick(r, ["CRETIM", "createdTime"]));
+    const ref = pickField(r, ["EXTERNAL_REFERENCE", "REFEXT", "REFERENCE", "REFINT", "REFGRP", "REFMES"]);
+    return {
+      docnum: pick(r, ["DOCNUM", "idocNumber", "idoc"]),
+      direct: pick(r, ["DIRECT", "direction"]), direction,
+      status: padStatus(pick(r, ["STATUS", "currentStatus"])),
+      mestyp: pick(r, ["MESTYP", "messageType"]).toUpperCase(),
+      idoctp: pick(r, ["IDOCTP", "basicType", "idocType"]).toUpperCase(),
+      sndprn, rcvprn,
+      partner: direction === "inbound" ? sndprn : direction === "outbound" ? rcvprn : (sndprn || rcvprn),
+      sndpor: pick(r, ["SNDPOR", "senderPort"]), rcvpor: pick(r, ["RCVPOR", "receiverPort"]),
+      createdMs, createdAt: iso(createdMs),
+      reference: ref.value, referenceField: ref.field,
+    };
+  }).filter((d) => d.docnum !== "");
+}
+
+export function parseStatuses(rows: Record<string, string>[]): StatusRecord[] {
+  return rows.map((r) => {
+    const vars = ["MSGV1", "MSGV2", "MSGV3", "MSGV4"].map((v) => pick(r, [v])).filter(Boolean);
+    let text = pick(r, ["STATXT", "statusText", "messageText", "text", "message"]);
+    if (!text && vars.length) text = vars.join(" ");
+    return {
+      docnum: pick(r, ["DOCNUM", "idocNumber", "idoc"]),
+      status: padStatus(pick(r, ["STATUS"])),
+      text, stacod: pick(r, ["STACOD", "statusCode"]),
+      messageClass: pick(r, ["ARBGB", "messageClass", "MSGID"]),
+      messageNumber: pick(r, ["MSGNO", "messageNumber", "MSGNR"]),
+      ms: parseSapDateTime(pick(r, ["LOGDAT", "date", "timestamp"]), pick(r, ["LOGTIM", "time"])),
+      uname: pick(r, ["UNAME", "user", "changedBy"]),
+    };
+  }).filter((s) => s.docnum !== "");
+}
+
+export function parsePartners(rows: Record<string, string>[]): PartnerProfile[] {
+  return rows.map((r) => {
+    const rawMode = pick(r, ["mode", "processingMode", "OUTMOD", "outputMode"]).toLowerCase();
+    const mode = /collect|batch|^2$|^4$/.test(rawMode) ? "collect" as const
+      : /immediate|direct|^1$|^3$/.test(rawMode) ? "immediate" as const : "unknown" as const;
+    return {
+      partner: pick(r, ["partner", "PARTNER", "PARNUM", "SNDPRN", "RCVPRN"]),
+      mestyp: pick(r, ["MESTYP", "messageType"]).toUpperCase(),
+      direction: directionOf(pick(r, ["DIRECT", "direction"])),
+      processCode: pick(r, ["processCode", "EVCODE", "MESCOD", "processcode"]),
+      mode,
+    };
+  }).filter((p) => p.partner !== "");
+}
+
+export function loadDataset(dir: string): Dataset {
+  const warnings: string[] = [];
+  const files: InputFile[] = [];
+  const read = (name: string | null): string | null => {
+    if (!name) return null;
+    const text = readFileSync(join(dir, name), "utf8");
+    files.push({ name, sha256: sha256(text), rows: 0 });
+    return text;
+  };
+  const edidcName = findFile(dir, [/^edidc.*\.csv$/i, /^idocs?\.csv$/i, /control.*\.csv$/i]);
+  const edidsName = findFile(dir, [/^edids.*\.csv$/i, /^status(es)?\.csv$/i]);
+  const partnerName = findFile(dir, [/partner.*\.csv$/i, /^we20.*\.csv$/i]);
+  const configName = findFile(dir, [/^config\.json$/i]);
+
+  let idocs: Idoc[] = [], statuses: StatusRecord[] = [], partners: PartnerProfile[] = [];
+  let config: Config = {};
+  const edidcText = read(edidcName);
+  if (edidcText == null) warnings.push("No EDIDC export found (edidc.csv) — nothing to analyse.");
+  else { idocs = parseIdocs(parseCsv(edidcText)); files[files.length - 1].rows = idocs.length; }
+  const edidsText = read(edidsName);
+  if (edidsText == null) warnings.push("No EDIDS export found (edids.csv) — degraded mode: clusters use status code only, verdict INCOMPLETE.");
+  else { statuses = parseStatuses(parseCsv(edidsText)); files[files.length - 1].rows = statuses.length; }
+  const partnerText = read(partnerName);
+  if (partnerText != null) { partners = parsePartners(parseCsv(partnerText)); files[files.length - 1].rows = partners.length; }
+  const configText = read(configName);
+  if (configText != null) {
+    try { config = JSON.parse(configText) as Config; files[files.length - 1].rows = 1; }
+    catch { warnings.push("config.json is not valid JSON — defaults used."); }
+  }
+  if (idocs.length && idocs.every((d) => Number.isNaN(d.createdMs))) warnings.push("No parseable CREDAT/CRETIM in EDIDC — aging/SLA unavailable.");
+  if (idocs.some((d) => d.direction === "unknown")) warnings.push("Some IDocs have unknown DIRECT (expected 1=outbound, 2=inbound).");
+  const seen = new Set<string>(); let dup = 0;
+  for (const d of idocs) { if (seen.has(d.docnum)) dup++; seen.add(d.docnum); }
+  if (dup) warnings.push(`${dup} duplicate DOCNUM row(s) in EDIDC export.`);
+  return { idocs, statuses, partners, config, files, warnings, degraded: edidsText == null };
+}
